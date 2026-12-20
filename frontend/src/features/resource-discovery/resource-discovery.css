@@ -1,0 +1,327 @@
+/**
+ * ILLAM Frontend - Resource Discovery Foundation
+ * features/resource-discovery/resource-discovery.css
+ *
+ * Minimal CSS backing the classNames used in the components above,
+ * expressed via the Day 8 design-token names (Section 38). This is a
+ * starting point, not the full app-wide stylesheet - once the real
+ * design tokens are finalized (exact hex values, Day 8 Section 3.3),
+ * swap the placeholder values below for the real token values / a
+ * Tailwind config, per Day 8 Section 38's implementation note.
+ */
+
+:root {
+  --illam-color-primary: #2563a8;
+  --illam-color-secondary: #b06a4c;
+  --illam-color-bg-base: #fafaf8;
+  --illam-color-bg-surface: #ffffff;
+  --illam-color-text-primary: #1a1a1a;
+  --illam-color-text-secondary: #5c5c5c;
+  --illam-color-success: #2e7d4f;
+  --illam-color-warning: #b8860b;
+  --illam-color-error: #c0392b;
+  --illam-color-ai-indicator: #6a5acd;
+  --illam-radius-md: 8px;
+  --illam-space-2: 8px;
+  --illam-space-3: 16px;
+  --illam-space-4: 24px;
+}
+
+.illam-card {
+  background: var(--illam-color-bg-surface);
+  border: 1px solid #e5e5e0;
+  border-radius: var(--illam-radius-md);
+  padding: var(--illam-space-4);
+}
+
+.illam-resource-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.illam-resource-card__subtitle,
+.illam-text-secondary {
+  color: var(--illam-color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.illam-resource-card__actions {
+  display: flex;
+  gap: var(--illam-space-2);
+  margin-top: var(--illam-space-3);
+}
+
+.illam-button {
+  border-radius: var(--illam-radius-md);
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.illam-button--primary {
+  background: var(--illam-color-primary);
+  color: white;
+}
+.illam-button--secondary {
+  background: transparent;
+  border-color: var(--illam-color-primary);
+  color: var(--illam-color-primary);
+}
+.illam-button--ghost {
+  background: transparent;
+  color: var(--illam-color-text-secondary);
+}
+
+.illam-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.illam-badge--success { background: #e6f4ea; color: var(--illam-color-success); }
+.illam-badge--warning { background: #fdf2e0; color: var(--illam-color-warning); }
+.illam-badge--error   { background: #fbe9e7; color: var(--illam-color-error); }
+.illam-badge--neutral { background: #eeeeee; color: var(--illam-color-text-secondary); }
+
+.illam-source-tag {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.illam-source-tag--supplier   { background: #eeeeee; color: var(--illam-color-text-secondary); }
+.illam-source-tag--verified   { background: #e6f4ea; color: var(--illam-color-success); }
+.illam-source-tag--unverified { background: #fbe9e7; color: var(--illam-color-error); }
+
+.illam-resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--illam-space-4);
+}
+
+.illam-filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--illam-space-3);
+  margin-bottom: var(--illam-space-4);
+}
+.illam-filter-panel__field {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+
+.illam-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--illam-space-4);
+}
+.illam-skeleton-card {
+  height: 180px;
+  border-radius: var(--illam-radius-md);
+  background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+  background-size: 200% 100%;
+  animation: illam-skeleton-shimmer 1.5s infinite;
+}
+@keyframes illam-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.illam-empty-state,
+.illam-alert {
+  padding: var(--illam-space-3);
+  border-radius: var(--illam-radius-md);
+}
+.illam-empty-state { background: #f5f5f0; color: var(--illam-color-text-secondary); }
+.illam-alert--error { background: #fbe9e7; color: var(--illam-color-error); }
+.illam-alert--success { background: #e8f5e9; color: var(--illam-color-success); }
+.illam-alert--warning { background: #fff8e1; color: #8a6d00; }
+
+.illam-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.illam-table th, .illam-table td {
+  text-align: left;
+  padding: var(--illam-space-2) var(--illam-space-3);
+  border-bottom: 1px solid #eee;
+}
+
+.illam-visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+}
+
+/* ---------------------------------------------------------------------
+   DAY 10 ADDITIONS
+--------------------------------------------------------------------- */
+
+.illam-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--illam-space-3);
+  margin-bottom: var(--illam-space-3);
+}
+
+.illam-search-bar {
+  flex: 1 1 320px;
+  min-width: 240px;
+  padding: 10px 14px;
+  border-radius: var(--illam-radius-md);
+  border: 1px solid #d8d8d0;
+  font-size: 0.95rem;
+}
+
+.illam-results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--illam-space-3);
+}
+.illam-results-count {
+  color: var(--illam-color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.illam-sort-control select {
+  padding: 6px 10px;
+  border-radius: var(--illam-radius-md);
+  border: 1px solid #d8d8d0;
+}
+
+.illam-load-more {
+  display: block;
+  margin: var(--illam-space-4) auto 0;
+}
+
+/* Task 17: mobile filter drawer. Desktop/tablet: filters always visible,
+   toggle button hidden. Mobile: filters hidden by default behind the
+   toggle button, shown as a full-width drawer when opened. */
+.illam-filter-toggle {
+  display: none;
+  margin-bottom: var(--illam-space-3);
+}
+.illam-filter-drawer {
+  display: block;
+}
+.illam-filter-drawer__close {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .illam-filter-toggle {
+    display: inline-block;
+  }
+  .illam-filter-drawer {
+    display: none;
+  }
+  .illam-filter-drawer--open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--illam-color-bg-surface);
+    padding: var(--illam-space-4);
+    overflow-y: auto;
+  }
+  .illam-filter-drawer--open .illam-filter-panel {
+    flex-direction: column;
+  }
+  .illam-filter-drawer__close {
+    display: block;
+    width: 100%;
+  }
+  .illam-resource-grid {
+    grid-template-columns: 1fr; /* Task 4/17: single column, full-width cards on mobile */
+  }
+  .illam-comparison-table th, .illam-comparison-table td {
+    font-size: 0.8rem;
+    padding: var(--illam-space-2);
+  }
+}
+
+.illam-filter-panel__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--illam-space-2);
+  margin-top: var(--illam-space-2);
+}
+
+.illam-resource-card__compare-toggle {
+  margin-right: var(--illam-space-2);
+}
+
+.illam-badge--unknown {
+  font-style: italic;
+}
+
+.illam-comparison-tray {
+  margin-top: var(--illam-space-4);
+  padding: var(--illam-space-4);
+  border: 1px dashed #d8d8d0;
+  border-radius: var(--illam-radius-md);
+  background: var(--illam-color-bg-surface);
+}
+.illam-comparison-table__remove {
+  white-space: nowrap;
+}
+
+/* Comparison table scrolls horizontally on narrow screens instead of
+   collapsing into an unreadable stacked mess (Task 10: "Make the
+   comparison responsive for mobile"). */
+.illam-comparison-tray {
+  overflow-x: auto;
+}
+
+.illam-resource-detail__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: var(--illam-space-3) 0;
+}
+.illam-resource-detail__section {
+  margin-bottom: var(--illam-space-4);
+}
+.illam-resource-detail__actions {
+  margin-top: var(--illam-space-4);
+}
+.illam-detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--illam-space-2) var(--illam-space-3);
+  margin-top: var(--illam-space-2);
+}
+.illam-detail-list dt {
+  color: var(--illam-color-text-secondary);
+  font-size: 0.8rem;
+}
+.illam-skeleton-card--detail {
+  height: 400px;
+}
+
+/* Day 11: request form */
+.illam-request-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--illam-space-3);
+  max-width: 420px;
+}
+.illam-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.illam-form-field label {
+  font-size: 0.8rem;
+  color: var(--illam-color-text-secondary);
+}
+.illam-form-field input,
+.illam-form-field textarea {
+  padding: 8px 10px;
+  border-radius: var(--illam-radius-md);
+  border: 1px solid #d8d8d0;
+}

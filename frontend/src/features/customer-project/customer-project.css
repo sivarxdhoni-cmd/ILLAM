@@ -1,0 +1,227 @@
+/* ILLAM Frontend - features/customer-project/customer-project.css
+   Day 14. Reuses tokens/classes from resource-discovery.css (colors,
+   spacing, .illam-card, .illam-button, .illam-form-field, .illam-badge,
+   .illam-alert, .illam-detail-list) - this file only adds what's
+   genuinely new for the project wizard/dashboard/stages UI. */
+
+.illam-wizard-progress {
+  display: flex;
+  gap: var(--illam-space-3);
+  margin-bottom: var(--illam-space-4);
+  flex-wrap: wrap;
+}
+.illam-wizard-step {
+  color: var(--illam-color-text-secondary);
+  font-size: 0.85rem;
+}
+.illam-wizard-step--active {
+  color: var(--illam-color-primary);
+  font-weight: 600;
+}
+.illam-wizard-step--done {
+  color: var(--illam-color-success);
+}
+
+.illam-wizard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--illam-space-3);
+  max-width: 480px;
+}
+
+.illam-wizard-actions {
+  display: flex;
+  gap: var(--illam-space-2);
+  margin-top: var(--illam-space-4);
+}
+
+.illam-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--illam-space-3);
+  margin: var(--illam-space-4) 0;
+}
+
+.illam-3d-disclaimer {
+  margin-top: var(--illam-space-3);
+  font-size: 0.8rem;
+  color: var(--illam-color-text-secondary);
+  border-left: 3px solid #d8d8d0;
+  padding-left: var(--illam-space-2);
+}
+
+.illam-progress-percentage {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--illam-color-primary);
+  margin: 0;
+}
+
+.illam-stages-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--illam-space-2);
+}
+.illam-stage-item {
+  padding: var(--illam-space-3);
+  border: 1px solid #e0e0d8;
+  border-radius: var(--illam-radius-md);
+}
+.illam-stage-item__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.illam-stage-item__meta {
+  display: flex;
+  gap: var(--illam-space-3);
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--illam-color-text-secondary);
+  margin: var(--illam-space-2) 0;
+}
+
+.illam-dashboard-actions {
+  margin-top: var(--illam-space-4);
+}
+
+@media (max-width: 640px) {
+  .illam-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .illam-wizard-panel {
+    max-width: 100%;
+  }
+}
+
+/* Day 15: Schedule / Gantt / My Projects */
+
+.illam-stage-item--delayed {
+  border-color: var(--illam-color-error);
+  background: #fff5f4;
+}
+
+.illam-schedule-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--illam-space-3);
+  margin: var(--illam-space-3) 0;
+}
+.illam-schedule-summary__label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--illam-color-text-secondary);
+}
+.illam-schedule-summary__value {
+  display: block;
+  font-weight: 600;
+}
+
+.illam-gantt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: var(--illam-space-3) 0;
+  overflow-x: auto;
+}
+.illam-gantt-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: var(--illam-space-2);
+}
+.illam-gantt-row__label {
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.illam-gantt-row__track {
+  position: relative;
+  height: 18px;
+  background: #f0f0e8;
+  border-radius: 4px;
+  min-width: 200px;
+}
+.illam-gantt-row__bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--illam-color-primary);
+}
+.illam-gantt-row__bar--complete { background: var(--illam-color-success); }
+.illam-gantt-row__bar--delayed { background: var(--illam-color-error); }
+.illam-gantt-row__bar--in-progress { background: #8a6d00; }
+.illam-gantt-row__unscheduled {
+  font-size: 0.7rem;
+  color: var(--illam-color-text-secondary);
+  padding-left: var(--illam-space-2);
+}
+
+.illam-schedule-stage-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--illam-space-2);
+}
+.illam-schedule-stage-list__item {
+  border: 1px solid #e0e0d8;
+  border-radius: var(--illam-radius-md);
+  padding: var(--illam-space-2) var(--illam-space-3);
+}
+.illam-schedule-stage-list__toggle {
+  background: none;
+  border: none;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0;
+}
+
+.illam-reschedule-form {
+  display: flex;
+  gap: var(--illam-space-3);
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: var(--illam-space-2);
+}
+.illam-reschedule-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  color: var(--illam-color-text-secondary);
+  gap: 2px;
+}
+.illam-reschedule-error {
+  color: var(--illam-color-error);
+  font-size: 0.8rem;
+  width: 100%;
+  margin: 0;
+}
+
+.illam-my-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--illam-space-3);
+}
+.illam-project-card {
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.illam-project-card:hover {
+  box-shadow: var(--illam-shadow-sm, 0 2px 6px rgba(0,0,0,0.08));
+}
+
+@media (max-width: 640px) {
+  .illam-gantt-row {
+    grid-template-columns: 1fr;
+  }
+  .illam-schedule-summary {
+    grid-template-columns: 1fr;
+  }
+}

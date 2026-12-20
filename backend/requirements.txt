@@ -1,0 +1,14 @@
+# ILLAM Backend - Resource Discovery Foundation (Day 9)
+#
+# Install (from backend/ directory):
+#     pip install -r requirements.txt
+#
+# Run the API:
+#     uvicorn app.main:app --reload
+#
+# Run the (real, already-passing) test suite:
+#     python -m unittest tests.test_resources -v
+
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0

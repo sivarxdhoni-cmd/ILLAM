@@ -1,0 +1,7 @@
+# Optional AI dependencies (real model inference only).
+# Not needed for the unit test suite or the non-AI API.
+# Versions are intentionally unpinned here: they were not verified in the
+# build environment. Pin the versions that match your installed model/adapter.
+torch
+transformers
+peft
