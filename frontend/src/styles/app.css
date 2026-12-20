@@ -1,0 +1,398 @@
+:root {
+  --illam-primary: #1e3a5f;
+  --illam-primary-dark: #152b47;
+  --illam-accent: #0f766e;
+  --illam-bg: #f4f6f9;
+  --illam-surface: #ffffff;
+  --illam-border: #e2e8f0;
+  --illam-text: #0f172a;
+  --illam-muted: #475569;
+  --illam-danger: #b91c1c;
+  --illam-success: #15803d;
+  --illam-warning: #b45309;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--illam-text);
+  background: var(--illam-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--illam-bg);
+  color: var(--illam-text);
+}
+
+.illam-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.illam-topbar {
+  background: var(--illam-primary);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.illam-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
+}
+
+.illam-brand__tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.illam-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.illam-nav button {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.illam-nav button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.illam-nav button.active {
+  background: #fff;
+  color: var(--illam-primary);
+  font-weight: 600;
+}
+
+.illam-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.illam-main {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.25rem;
+  flex: 1;
+}
+
+.illam-auth-wrap {
+  max-width: 460px;
+  margin: 3rem auto;
+  background: var(--illam-surface);
+  border: 1px solid var(--illam-border);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.illam-auth-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.illam-auth-tabs button {
+  flex: 1;
+  padding: 0.55rem;
+  border: 1px solid var(--illam-border);
+  background: #f8fafc;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.illam-auth-tabs button.active {
+  background: var(--illam-primary);
+  color: #fff;
+  border-color: var(--illam-primary);
+}
+
+.illam-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.illam-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.illam-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--illam-muted);
+}
+
+.illam-field input,
+.illam-field select,
+.illam-field textarea {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+.illam-panel {
+  background: var(--illam-surface);
+  border: 1px solid var(--illam-border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.illam-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.illam-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.illam-kpi {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--illam-primary);
+  margin: 0.25rem 0;
+}
+
+.illam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.illam-btn--primary {
+  background: var(--illam-primary);
+  color: #fff;
+}
+
+.illam-btn--primary:hover {
+  background: var(--illam-primary-dark);
+}
+
+.illam-btn--accent {
+  background: var(--illam-accent);
+  color: #fff;
+}
+
+.illam-btn--secondary {
+  background: #fff;
+  color: var(--illam-text);
+  border-color: #cbd5e1;
+}
+
+.illam-btn--danger {
+  background: #fee2e2;
+  color: var(--illam-danger);
+  border-color: #fecaca;
+}
+
+.illam-btn--sm {
+  padding: 0.32rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.illam-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.illam-badge-pill {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.illam-badge-pill--ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.illam-badge-pill--warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.illam-badge-pill--err {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.illam-badge-pill--info {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.illam-disclaimer {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.83rem;
+  margin: 0.75rem 0;
+}
+
+.illam-3d-canvas-wrap {
+  background: linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 65%, #e2e8f0 100%);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.illam-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+  cursor: grab;
+}
+
+.illam-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.illam-floorplan-box {
+  position: relative;
+  background: #fff;
+  border: 2px solid #334155;
+  border-radius: 4px;
+  margin: 0.5rem auto;
+  overflow: hidden;
+}
+
+.illam-room-tile {
+  position: absolute;
+  border: 1px solid #475569;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  text-align: center;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.illam-chat-log {
+  max-height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid var(--illam-border);
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.illam-msg {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  max-width: 85%;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.illam-msg--user {
+  align-self: flex-end;
+  background: var(--illam-primary);
+  color: #fff;
+}
+
+.illam-msg--ai {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--illam-border);
+}
+
+.illam-table-wrap {
+  overflow-x: auto;
+}
+
+.illam-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.illam-data-table th,
+.illam-data-table td {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--illam-border);
+}
+
+.illam-data-table th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: var(--illam-muted);
+}
+
+.illam-progress-bar {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.illam-progress-bar > div {
+  height: 100%;
+  background: var(--illam-accent);
+  transition: width 0.25s ease;
+}
+
+.illam-photo-thumb {
+  max-width: 180px;
+  max-height: 120px;
+  border-radius: 6px;
+  border: 1px solid var(--illam-border);
+  object-fit: cover;
+  margin-top: 0.4rem;
+}

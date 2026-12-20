@@ -1,35 +1,22 @@
 /**
  * ILLAM Frontend - features/ai/api/aiChatApi.js
- * Day 12 Task 6: minimal client for POST /api/ai/chat.
- * Day 20: now sends the same placeholder identity as projectsApi.js
- * (x_user_id query param), because the AI endpoints require the project
- * owner. This is NOT production auth.
+ * Authenticated client for /api/ai/{status,chat,context}.
  */
 
-const AI_BASE_URL = "/api/ai";
-// Placeholder identity - must match DEV_USER_ID in customer-project/api/projectsApi.js
-const DEV_USER_ID = "customer-demo-user";
+import { request } from "../../resource-discovery/api/resourcesApi";
 
-function withIdentity(path, extra = {}) {
-  const params = new URLSearchParams({ x_user_id: DEV_USER_ID, ...extra });
-  return `${AI_BASE_URL}${path}?${params.toString()}`;
+export function getAiStatus() {
+  return request("/status", { base: "/api/ai" });
 }
 
-export async function askIllam(projectId, message) {
-  const res = await fetch(withIdentity("/chat"), {
+export function askIllam(projectId, message) {
+  return request("/chat", {
+    base: "/api/ai",
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ project_id: projectId, user_question: message }),
+    body: { project_id: projectId, user_question: message },
   });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.detail || `AI request failed (${res.status})`);
-  }
-  return res.json(); // { answer, model_version, project_id }
 }
 
-export async function getAiContext(projectId) {
-  const res = await fetch(withIdentity(`/context/${encodeURIComponent(projectId)}`));
-  if (!res.ok) throw new Error(`AI context request failed (${res.status})`);
-  return res.json();
+export function getAiContext(projectId) {
+  return request(`/context/${encodeURIComponent(projectId)}`, { base: "/api/ai" });
 }

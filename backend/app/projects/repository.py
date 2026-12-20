@@ -213,17 +213,19 @@ class ProjectRepository:
             raise ValidationError(f"{resource_name} is already assigned to this stage.")
 
         # Obvious overlap conflict: same resource already actively assigned
-        # to another stage in this project whose planned dates overlap.
+        # to another stage (in THIS project OR ANY other project) whose
+        # planned dates overlap (prevents cross-project double booking).
         if stage.planned_start and stage.planned_end:
             for a in self._assignments.values():
-                if a.resource_id != resource_id or a.status != AssignmentStatus.ACTIVE or a.project_id != project.project_id:
+                if a.resource_id != resource_id or a.status != AssignmentStatus.ACTIVE:
                     continue
                 other_stage = self._stages.get(a.stage_id)
                 if not other_stage or not other_stage.planned_start or not other_stage.planned_end:
                     continue
                 if stage.planned_start <= other_stage.planned_end and other_stage.planned_start <= stage.planned_end:
+                    scope = "this project" if a.project_id == project.project_id else "another project"
                     raise AssignmentConflictError(
-                        f"{resource_name} is already assigned to \"{other_stage.name}\" with overlapping planned dates."
+                        f"{resource_name} is already assigned to \"{other_stage.name}\" ({scope}) with overlapping planned dates."
                     )
 
         assignment = StageAssignment(

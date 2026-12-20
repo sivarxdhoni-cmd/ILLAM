@@ -78,6 +78,37 @@ def chat(payload: ChatRequest, user: CurrentUser = Depends(get_current_user)):
     return ChatResponse(answer=guarded["answer"], model_version=result["model_version"], project_id=payload.project_id)
 
 
+@router.get("/status")
+def get_ai_status():
+    """Reports whether real AI dependencies and LoRA adapter directories
+    are available without exposing any internal filesystem paths."""
+    import os
+    from app.services import illam_ai
+
+    deps_available = False
+    try:
+        import torch  # noqa: F401
+        import transformers  # noqa: F401
+        import peft  # noqa: F401
+        deps_available = True
+    except ImportError:
+        deps_available = False
+
+    v2_present = os.path.isdir(illam_ai.V2_ADAPTER_PATH)
+    v1_present = os.path.isdir(illam_ai.V1_ADAPTER_PATH)
+    return {
+        "ready": deps_available and (v2_present or v1_present),
+        "dependencies_installed": deps_available,
+        "v2_adapter_available": v2_present,
+        "v1_adapter_available": v1_present,
+        "message": (
+            "ILLAM Qwen3-1.7B + LoRA model is configured and ready."
+            if deps_available and (v2_present or v1_present)
+            else "AI model dependencies or adapter weights are not configured on this server."
+        ),
+    }
+
+
 @router.get("/context/{project_id}")
 def get_ai_context(project_id: str, user: CurrentUser = Depends(get_current_user)):
     """Day 17 Task 3: returns the normalized AI context for a project.

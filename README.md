@@ -1,67 +1,77 @@
-# ILLAM — Local Setup
+# ILLAM — Integrated Construction Planning & Management Platform
 
-ILLAM is a Tamil Nadu construction planning and resource discovery platform
-(FastAPI backend, React frontend, optional Qwen3-1.7B + LoRA assistant).
+ILLAM is a full-stack construction management platform connecting homeowners, engineers, labour/contractor teams, material suppliers, and admins — with interactive 3D house planning, version-locked design approval, scheduling, daily site tracking, budget monitoring, and optional **Qwen3-1.7B + ILLAM LoRA** AI assistance.
 
-**Status and limits (read first)**
-- Development identity is a placeholder: user id is passed as the `x_user_id`
-  query parameter. It is **not authentication** and must be replaced before any
-  real deployment.
-- All data is in memory. Restarting the backend clears projects, resources and assignments.
-- The AI assistant needs `torch`, `transformers` and `peft` plus the model
-  and adapter files. Without them, `/api/ai/chat` returns 503 with a generic message.
-  Real model inference has not been verified in the build environment.
-- No database, no Docker, no paid or external deployment is included.
+> Original Day 1–20 baseline is preserved untouched on git branch `original-baseline` (`028e4cb`). Active integrated code lives on `integration/illam-complete`.
 
-## Prerequisites
-- Python 3.10+ (backend)
-- Node.js 18+ and npm (frontend)
-- Optional for AI only: torch, transformers, peft, and the model/adapter files
+---
 
-## Configuration
-Copy `.env.example` to `.env` and fill in local paths. Do not commit `.env`.
-Model weights and adapters are never part of this repository.
+## Key Capabilities
 
-## Backend
-Tested with Python 3.13. The unit suite needs only the standard library.
-```bash
+- **Authentication & RBAC (`backend/app/auth/`)**: PBKDF2-SHA256 password hashing (260,000 iterations), HMAC-SHA256 bearer tokens, self-registration for `customer`, `engineer`, `labour`, and `supplier`, admin-only verification, audit logs, and notifications.
+- **Persistent SQLite Database (`backend/app/db.py` & `persistence.py`)**: WAL-mode SQLite with schema migrations, foreign keys, and indexes persisting across server restarts (`ILLAM_DB_PATH`, default `backend/data/illam.db`).
+- **House Planning & Cost Estimator (`/api/v1/planning/evaluate`)**: Converts cents/sq.ft, calculates indicative setbacks & buildable area, and returns 3 clearly-labeled **conceptual** design alternatives (Economy / Standard / Premium).
+- **3D House Visualization & Immutable Design Approval (`House3DViewer.jsx` & `/api/v1/designs`)**: Rotatable/zoomable interactive 3D house exterior + floor-plan viewer synchronized with dimensions and colors. Once approved, a version is locked as immutable; subsequent changes create a new `Draft` revision requiring fresh approval.
+- **Resource Discovery & Booking (`/api/v1/{suppliers,engineers,labour-teams,requests}`)**: Public browsing hides private `contact_info`; owners/admins see full records. Cross-project overlap checks prevent double booking.
+- **Material Quotations & Orders (`/api/v1/orders`)**: Request quotes, submit supplier pricing + transport cost, track dispatch/delivery/confirmation, and show transparent referral fees.
+- **Daily Progress Tracking & Budget (`/api/v1/projects/{id}/{progress,budget}`)**: Site updates, labour count, daily expenses auto-recorded into budget, validated photo uploads (JPEG/PNG/WebP, max 5 MB), and design-deviation alerts.
+- **AI Assistant (`/api/ai/{status,context,chat}`)**: Existing `illam_ai.py` Qwen3-1.7B + V2/V1 LoRA loader preserved untouched. `GET /api/ai/status` reports readiness without exposing filesystem paths.
+
+---
+
+## Quick Start
+
+### 1. Environment Configuration
+Copy `.env.example` to `.env` and fill in `ILLAM_SECRET_KEY` and optional model paths.
+
+### 2. Backend (FastAPI + SQLite)
+```powershell
 cd backend
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python -m unittest discover -s tests          # 185 tests (stdlib; no server needed; FastAPI stub used if fastapi is absent)
-uvicorn app.main:app --reload --port 8000
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
-Health check: `GET http://localhost:8000/health`
+- API Docs: `http://127.0.0.1:8000/docs`
+- Health Check: `http://127.0.0.1:8000/health`
 
-Optional AI dependencies (real inference only): `pip install -r requirements-ai.txt`
-The AI endpoints need FastAPI installed; the test suite uses a stub when it is missing.
+### 3. Frontend (React + Vite)
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
+- App URL: `http://localhost:5173` (proxies `/api` and `/health` to `http://127.0.0.1:8000`).
 
-## Frontend (source only — NOT RUNNABLE FROM THIS ZIP)
-`frontend/src/` contains the React feature code, but this package does **not**
-include a `package.json`, bundler config or dev server. The earlier days built
-it with esbuild and tested it in a headless browser with mocked fetch; that
-tooling was not carried into this package, so no frontend run command is
-provided here. To run it, create a bundler project around `frontend/src`,
-then proxy `/api` to `http://localhost:8000`.
+### 4. Production Frontend Build
+```powershell
+cd frontend
+npm.cmd run build
+```
 
-## Key endpoints
-- Resources: `/api/v1/suppliers`, `/api/v1/engineers`, `/api/v1/labour-teams`,
-  `/api/v1/materials/{category}/compare`, `/api/v1/requests`
-- Projects: `/api/v1/projects`, `/api/v1/stages/{id}/...`, `/api/v1/assignments/{id}`
-- AI: `POST /api/ai/chat` body `{project_id, user_question}`; `GET /api/ai/context/{project_id}`
-- Health: `GET /health`
-- Identity for all of the above: `x_user_id` query parameter (see Security below).
+---
 
-## Security — production blockers
-- **Identity is not authentication.** `x_user_id` is a plain query parameter that any client
-  can change. Owner checks on projects and AI endpoints stop accidental cross-user access
-  only. They do not stop a spoofed identity. Do not deploy this to real users.
-- No login, token, session, or role verification exists.
-- No rate limiting, audit logging, or HTTPS termination configuration.
-- Data is in memory (no persistence, no backup).
-- The AI model is not verified end to end (see Model fallback).
+## Running Tests
 
-## Model fallback
-The service tries the V2 adapter first, then V1. If both are missing it returns a
-safe error and never exposes filesystem paths to the client.
+### Unit Tests (185 stdlib tests)
+```powershell
+$env:PYTHONPATH="backend"
+.\backend\venv\Scripts\python.exe -m unittest discover -s backend\tests -v
+```
+
+### Live HTTP End-to-End & Restart Persistence Verification
+```powershell
+.\backend\venv\Scripts\python.exe backend\tests\live_e2e_verify.py
+```
+
+---
+
+## Optional: Connecting the Existing Qwen3-1.7B + ILLAM LoRA Model
+The existing model loader in `backend/app/services/illam_ai.py` is preserved unchanged. To enable live inference on a machine with your weights:
+1. Install optional AI packages: `pip install -r backend/requirements-ai.txt`
+2. Set `ILLAM_BASE_MODEL_PATH`, `ILLAM_V2_ADAPTER_PATH`, and `ILLAM_V1_ADAPTER_PATH` in `.env`
+3. Restart the backend and check `GET http://127.0.0.1:8000/api/ai/status`
+
+---
+
+## Known Limitations / Blockers
+- **Live Qwen3-1.7B + LoRA inference** is blocked in this environment because `torch`/`transformers`/`peft` are not installed and the trained adapter weights live outside this workspace.
+- **Conceptual drawings & estimates**: House plans, setbacks, cost estimates, and 3D views are conceptual planning aids — not legally approved architectural/structural drawings.
+- **Photo-based deviation check**: Supports engineer-verified measurements and manual deviation alerts; automated photogrammetry/CV measurement is not included.

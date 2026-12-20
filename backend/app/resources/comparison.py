@@ -96,4 +96,14 @@ def to_public_dict(resource, include_private: bool = False) -> dict:
         loc["longitude"] = round(loc["longitude"], 2)
         loc["address_text"] = ""  # exact address withheld publicly
 
+    # Flatten availability summary fields alongside the nested record so
+    # both schema consumers (availability_status) and nested consumers
+    # (availability.status) receive consistent real values.
+    if isinstance(resource, (Engineer, LabourTeam)) and isinstance(data.get("availability"), dict):
+        avail = data["availability"]
+        data.setdefault("availability_status", avail.get("status"))
+        data.setdefault("current_project_ref", avail.get("current_project_ref"))
+        data.setdefault("expected_completion", avail.get("expected_completion"))
+        data.setdefault("next_available_date", avail.get("next_available_date"))
+
     return _strip_private_fields(data, private_fields, include_private)

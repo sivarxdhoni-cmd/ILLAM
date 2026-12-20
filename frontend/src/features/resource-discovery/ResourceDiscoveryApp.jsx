@@ -36,8 +36,8 @@
  */
 
 import React, { useState } from "react";
-import { DiscoveryPage } from "./pages/DiscoveryPage";
-import { ResourceDetailPage } from "./pages/ResourceDetailPage";
+import { DiscoveryPage } from "../pages/DiscoveryPage";
+import { ResourceDetailPage } from "../pages/ResourceDetailPage";
 import { suppliersApi, engineersApi, labourTeamsApi, materialsApi } from "./api/resourcesApi";
 import "./resource-discovery.css";
 

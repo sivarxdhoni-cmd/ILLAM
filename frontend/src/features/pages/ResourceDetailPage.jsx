@@ -25,8 +25,8 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { AvailabilityBadge, VerificationBadge, MaterialAvailabilityBadge } from "../components/Badges";
-import { RequestForm } from "../components/RequestForm";
+import { AvailabilityBadge, VerificationBadge, MaterialAvailabilityBadge } from "../resource-discovery/components/Badges";
+import { RequestForm } from "../resource-discovery/components/RequestForm";
 
 const FIELD_CONFIG = {
   supplier: {
@@ -123,14 +123,14 @@ export function ResourceDetailPage({ resourceType, resourceId, api, projectId, o
       {hasAvailability && (
         <section className="illam-resource-detail__section">
           <h2>Availability</h2>
-          <AvailabilityBadge status={resource.availability_status} />
+          <AvailabilityBadge status={resource.availability_status || resource.availability?.status || "Unavailable"} />
           <dl className="illam-detail-list">
             <dt>Current project</dt>
-            <dd>{resource.current_project_ref || "Not currently assigned to a project"}</dd>
+            <dd>{resource.current_project_ref || resource.availability?.current_project_ref || "Not currently assigned to a project"}</dd>
             <dt>Expected completion</dt>
-            <dd>{resource.expected_completion || "—"}</dd>
+            <dd>{resource.expected_completion || resource.availability?.expected_completion || "—"}</dd>
             <dt>Next available date</dt>
-            <dd>{resource.next_available_date || "Not specified by the professional"}</dd>
+            <dd>{resource.next_available_date || resource.availability?.next_available_date || "Not specified by the professional"}</dd>
           </dl>
         </section>
       )}

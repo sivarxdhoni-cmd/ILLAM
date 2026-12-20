@@ -32,11 +32,11 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ResourceCard } from "../components/ResourceCard";
-import { FilterPanel } from "../components/FilterPanel";
-import { SortControl, parseSortValue } from "../components/SortControl";
-import { MaterialComparisonTable } from "../components/MaterialComparisonTable";
-import { useProjectContext } from "../hooks/useProjectContext";
+import { ResourceCard } from "../resource-discovery/components/ResourceCard";
+import { FilterPanel } from "../resource-discovery/components/FilterPanel";
+import { SortControl, parseSortValue } from "../resource-discovery/components/SortControl";
+import { MaterialComparisonTable } from "../resource-discovery/components/MaterialComparisonTable";
+import { useProjectContext } from "../resource-discovery/hooks/useProjectContext";
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 350; // Task 16: debounced search, not one API call per keystroke

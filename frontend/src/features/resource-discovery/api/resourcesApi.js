@@ -1,27 +1,33 @@
 /**
- * ILLAM Frontend - Resource Discovery Foundation
- * features/resource-discovery/api/resourcesApi.js
+ * ILLAM Frontend - Centralized Authenticated API Client
+ * frontend/src/features/resource-discovery/api/resourcesApi.js
  *
- * *** VERIFIED (Day 10) *** - genuinely compiled with esbuild, bundled with
- * its real dependencies, and rendered in a headless Chromium browser via
- * Playwright with a mocked fetch layer. Confirmed working at runtime:
- * search, sort (real sort_by/sort_descending params sent), debounced
- * free-text search (real q= param sent), category tab switching, resource
- * detail navigation, and the mobile filter drawer (hidden by default at
- * 375px, opens on toggle). Not tested: a real backend response (only a
- * hand-written fixture), and no automated test suite covers this file
- * (the smoke-test scripts were ad hoc, not committed to the repo).
-
- * Thin API client wrapping the backend routes defined in
- * backend/app/resources/routers.py, following the Day 7 API-client
- * convention (Day 5 Section 3.2: centralized API layer, one function
- * set per backend module).
+ * Uses Bearer token from localStorage ("illam_token") instead of
+ * hardcoded DEV_USER_ID query parameters, and safely handles 204 No Content.
  */
 
 const API_BASE = "/api/v1";
+const TOKEN_KEY = "illam_token";
 
-export async function request(path, { method = "GET", body, params } = {}) {
-  const url = new URL(API_BASE + path, window.location.origin);
+export function getAuthToken() {
+  try {
+    return window.localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setAuthToken(token) {
+  try {
+    if (token) window.localStorage.setItem(TOKEN_KEY, token);
+    else window.localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function request(path, { method = "GET", body, params, base = API_BASE } = {}) {
+  const url = new URL(base + path, window.location.origin);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") {
@@ -30,43 +36,41 @@ export async function request(path, { method = "GET", body, params } = {}) {
     });
   }
 
+  const headers = { "Content-Type": "application/json" };
+  const token = getAuthToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(url.toString(), {
     method,
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: body ? JSON.stringify(body) : undefined,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    // Two error shapes exist across this codebase's own backend modules:
-    // app/resources uses {error: {message}}, app/projects uses FastAPI's
-    // standard {detail}. Found by inspection after a real 422 rendered as
-    // an unhelpful "Request failed: 422" instead of the actual validation
-    // message - both are unwrapped here so neither module's errors are
-    // ever downgraded to a generic message.
-    const message = errorBody?.error?.message || errorBody?.detail || `Request failed: ${response.status}`;
+    const message =
+      errorBody?.error?.message || errorBody?.detail || `Request failed: ${response.status}`;
     throw new Error(message);
   }
-  return response.json();
+
+  if (response.status === 204) {
+    return null;
+  }
+  const text = await response.text();
+  if (!text) return null;
+  return JSON.parse(text);
 }
 
-/**
- * DAY 10 UPDATE: the search endpoints now return a paginated envelope
- * ({ data, pagination }, per the Day 7 API response-model convention)
- * instead of a bare array, so the client can render "Showing 1-20 of 47"
- * and a load-more control (Task 14/16) without a second request.
- * Normalized here so every caller gets the same { items, pagination } shape
- * regardless of which resource type they searched.
- */
 function normalizeSearchResponse(raw) {
   if (Array.isArray(raw)) {
-    // Defensive fallback in case an older/un-migrated endpoint still
-    // returns a bare array - don't crash the UI over a response-shape
-    // mismatch, just treat it as a single unpaginated page.
-    return { items: raw, pagination: { total_count: raw.length, limit: raw.length, offset: 0, has_more: false } };
+    return {
+      items: raw,
+      pagination: { total_count: raw.length, limit: raw.length, offset: 0, has_more: false },
+    };
   }
-  return { items: raw.data || [], pagination: raw.pagination || null };
+  return { items: raw?.data || [], pagination: raw?.pagination || null };
 }
 
 export const suppliersApi = {
@@ -74,20 +78,67 @@ export const suppliersApi = {
   get: (id) => request(`/suppliers/${id}`),
   create: (data) => request("/suppliers", { method: "POST", body: data }),
   update: (id, data) => request(`/suppliers/${id}`, { method: "PATCH", body: data }),
+  verify: (id, newStatus) =>
+    request(`/suppliers/${id}/verification`, { method: "PATCH", body: { new_status: newStatus } }),
 };
 
 export const engineersApi = {
   search: (filters) => request("/engineers", { params: filters }).then(normalizeSearchResponse),
   get: (id) => request(`/engineers/${id}`),
   create: (data) => request("/engineers", { method: "POST", body: data }),
+  update: (id, data) => request(`/engineers/${id}`, { method: "PATCH", body: data }),
+  verify: (id, newStatus) =>
+    request(`/engineers/${id}/verification`, { method: "PATCH", body: { new_status: newStatus } }),
 };
 
 export const labourTeamsApi = {
   search: (filters) => request("/labour-teams", { params: filters }).then(normalizeSearchResponse),
   get: (id) => request(`/labour-teams/${id}`),
   create: (data) => request("/labour-teams", { method: "POST", body: data }),
+  verify: (id, newStatus) =>
+    request(`/labour-teams/${id}/verification`, { method: "PATCH", body: { new_status: newStatus } }),
 };
 
 export const materialsApi = {
-  compare: (category) => request(`/materials/${category}/compare`),
+  compare: (category) => request(`/materials/${encodeURIComponent(category)}/compare`),
+};
+
+export const authApi = {
+  register: (payload) => request("/auth/register", { method: "POST", body: payload }),
+  login: (payload) => request("/auth/login", { method: "POST", body: payload }),
+  me: () => request("/auth/me"),
+  notifications: () => request("/auth/notifications"),
+  markRead: (id) => request(`/auth/notifications/${id}/read`, { method: "PATCH" }),
+};
+
+export const platformApi = {
+  evaluatePlan: (payload) => request("/planning/evaluate", { method: "POST", body: payload }),
+  listDesigns: (projectId) => request(`/projects/${projectId}/designs`),
+  createDesign: (projectId, payload) =>
+    request(`/projects/${projectId}/designs`, { method: "POST", body: payload }),
+  updateDesign: (designId, payload) =>
+    request(`/designs/${designId}`, { method: "PATCH", body: payload }),
+  toggleFavoriteDesign: (designId) =>
+    request(`/designs/${designId}/favorite`, { method: "POST" }),
+  approveDesign: (designId) =>
+    request(`/designs/${designId}/approve`, { method: "POST" }),
+  listOrders: (params) => request("/orders", { params }),
+  createOrder: (payload) => request("/orders", { method: "POST", body: payload }),
+  submitQuote: (orderId, payload) =>
+    request(`/orders/${orderId}/quote`, { method: "PATCH", body: payload }),
+  updateOrderStatus: (orderId, payload) =>
+    request(`/orders/${orderId}/status`, { method: "PATCH", body: payload }),
+  confirmOrder: (orderId, payload) =>
+    request(`/orders/${orderId}/confirm`, { method: "PATCH", body: payload }),
+  listProgress: (projectId) => request(`/projects/${projectId}/progress`),
+  addProgress: (projectId, payload) =>
+    request(`/projects/${projectId}/progress`, { method: "POST", body: payload }),
+  uploadProgressPhoto: (projectId, payload) =>
+    request(`/projects/${projectId}/progress/upload-photo`, { method: "POST", body: payload }),
+  getBudget: (projectId) => request(`/projects/${projectId}/budget`),
+  addExpense: (projectId, payload) =>
+    request(`/projects/${projectId}/expenses`, { method: "POST", body: payload }),
+  myListings: () => request("/my-listings"),
+  adminOverview: () => request("/admin/overview"),
+  adminUsers: () => request("/admin/users"),
 };
